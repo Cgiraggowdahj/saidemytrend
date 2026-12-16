@@ -1,4 +1,4 @@
-def registry = "https://trialwp7r29.jfrog.io/"
+def registry = 'https://trialwp7r29.jfrog.io/'
 pipeline {
     agent any
 
@@ -48,7 +48,7 @@ pipeline {
                         "files": [
                             {
                                 "pattern": "jarstaging/(*)",
-                                "target": "sai-libs-release-local/{1}",
+                                "target": "sai-libs-snapshot-local/{1}",
                                 "flat": "false",
                                 "props": "${properties}",
                                 "exclusions": ["*.sha1", "*.md5"]
