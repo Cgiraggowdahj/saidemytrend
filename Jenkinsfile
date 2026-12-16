@@ -1,4 +1,4 @@
-
+https://trialwp7r29.jfrog.io/
 pipeline {
     agent any
 
@@ -48,7 +48,7 @@ pipeline {
                         "files": [
                             {
                                 "pattern": "jarstaging/(*)",
-                                "target": "si-release-local/{1}",
+                                "target": "sai-libs-release-local/{1}",
                                 "flat": "false",
                                 "props": "${properties}",
                                 "exclusions": ["*.sha1", "*.md5"]
