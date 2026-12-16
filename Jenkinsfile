@@ -42,7 +42,7 @@ pipeline {
 
                     def server = Artifactory.newServer url: registry + "/artifactory", credentialsId: 'artifact-cred'
 
-                    def properties = "BuildId=${env.BUILD_ID},commitId=${GIT_COMMIT}"
+                    def properties = "BuildId=${env.BUILD_ID}, commitId=${GIT_COMMIT}"
 
                     def uploadSpec = """{
                         "files": [
