@@ -1,4 +1,5 @@
-def registry = "https://trialwp7r29.jfrog.io/"
+def registry = 'https://trialwp7r29.jfrog.io/' 
+
 pipeline {
     agent any
 
@@ -7,19 +8,20 @@ pipeline {
     }
 
     stages {
-        stage("Build") {
+
+        stage("build") {
             steps {
-                echo '------------ build started ------------'
+                echo "------------ build started -------------"
                 sh 'mvn clean deploy -Dmaven.test.skip=true'
-                echo '------------ build completed ------------'
+                echo "------------ build completed ------------"
             }
         }
 
         stage("test") {
             steps {
-                echo '------------ unit test started ------------'
+                echo "------------ unit test started -----------"
                 sh 'mvn surefire-report:report'
-                echo '------------ unit test completed ------------'
+                echo "------------ unit test completed ---------"
             }
         }
 
@@ -38,29 +40,24 @@ pipeline {
         stage("Jar Publish") {
             steps {
                 script {
-                    echo '<------------ Jar Publish Started ------------>'
-
-                    def server = Artifactory.newServer url: registry + "/artifactory", credentialsId: 'artifact-cred'
-
-                    def properties = "BuildId=${env.BUILD_ID}, commitId=${GIT_COMMIT}"
-
+                    echo '<-------------- Jar Publish Started -------------------->'
+                    def server = Artifactory.newServer url: registry + "/artifactory", credentialsId: "artifact-cred"
+                    def properties = "buildid=${env.BUILD_ID},commitid=${GIT_COMMIT}"
                     def uploadSpec = """{
                         "files": [
                             {
                                 "pattern": "jarstaging/(*)",
-                                "target": "sai-libs-snapshot-local/{1}",
+                                "target": "sai-libs-release-local/{1}",
                                 "flat": "false",
                                 "props": "${properties}",
-                                "exclusions": ["*.sha1", "*.md5"]
+                                "exclusions": [ "*.sha1", "*.md5"]
                             }
                         ]
                     }"""
-
                     def buildInfo = server.upload(uploadSpec)
                     buildInfo.env.collect()
                     server.publishBuildInfo(buildInfo)
-
-                    echo '<------------ Jar Publish Ended ------------>'
+                    echo '<-------------- Jar Publish Ended -------------------->'
                 }
             }
         }
