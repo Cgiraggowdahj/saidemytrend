@@ -1,4 +1,4 @@
-https://trialwp7r29.jfrog.io/
+def registry = "https://trialwp7r29.jfrog.io/"
 pipeline {
     agent any
 
