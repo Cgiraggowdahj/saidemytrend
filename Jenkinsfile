@@ -1,65 +1,26 @@
-def registry = 'https://trialwp7r29.jfrog.io/' 
+pipeline {                                      // 1 // Defines the start of the Jenkins pipeline block
+    agent any                                  // Specifies the pipeline can run on any available agent
+    environment {                              // 2 // Defines environment variables for the pipeline
+        PATH = "/opt/maven/bin:$PATH"          // 2 // Defines environment variables for the pipeline
+    }                                          // 2 // Ends the environment block
 
-pipeline {
-    agent any
+    stages {                                   // 3 // Defines the stages block where multiple stages are declared
+        stage("build") {                       // 4 // Creates a stage named 'build'
+            steps {                            // 5 // Defines the steps that will be executed in this stage
+                sh "mvn clean deploy"          // Runs the Maven clean and deploy command to build the project
+            }                                  // 5 // Ends the steps block for 'build' stage
+        }                                      // 4 // Ends the 'build' stage
 
-    environment {
-        PATH = "/opt/maven/bin:$PATH"
-    }
+        stage("SonarQube analysis") {          // 6 // Creates a stage named 'SonarQube analysis'
+            environment {                      // 7 // Defines environment variables specific to this stage
+                scannerHome = tool "scanner"
+            }                                  // 7 // Ends the environment block for this stage
 
-    stages {
-
-        stage("build") {
-            steps {
-                echo "------------ build started -------------"
-                sh 'mvn clean deploy -Dmaven.test.skip=true'
-                echo "------------ build completed ------------"
-            }
-        }
-
-        stage("test") {
-            steps {
-                echo "------------ unit test started -----------"
-                sh 'mvn surefire-report:report'
-                echo "------------ unit test completed ---------"
-            }
-        }
-
-        stage('SonarQube analysis') {
-            environment {
-                scannerHome = tool 'scanner'
-            }
-
-            steps {
-                withSonarQubeEnv('serverr') {
+            steps {                            // 8 // Defines the steps that will be executed in this stage
+                withSonarQubeEnv("server") {
                     sh "${scannerHome}/bin/sonar-scanner"
-                }
-            }
-        }
-
-        stage("Jar Publish") {
-            steps {
-                script {
-                    echo '<-------------- Jar Publish Started -------------------->'
-                    def server = Artifactory.newServer url: registry + "/artifactory", credentialsId: "artifact-cred"
-                    def properties = "buildid=${env.BUILD_ID},commitid=${GIT_COMMIT}"
-                    def uploadSpec = """{
-                        "files": [
-                            {
-                                "pattern": "jarstaging/(*)",
-                                "target": "sai-libs-release-local/{1}",
-                                "flat": "false",
-                                "props": "${properties}",
-                                "exclusions": [ "*.sha1", "*.md5"]
-                            }
-                        ]
-                    }"""
-                    def buildInfo = server.upload(uploadSpec)
-                    buildInfo.env.collect()
-                    server.publishBuildInfo(buildInfo)
-                    echo '<-------------- Jar Publish Ended -------------------->'
-                }
-            }
-        }
-    }
-}
+                }                              // 8 // Ends the withSonarQubeEnv block
+            }                                  // 8 // Ends the steps block for 'SonarQube analysis' stage
+        }                                      // 6 // Ends the 'SonarQube analysis' stage
+    }                                          // 3 // Ends the stages block
+}                                              // 1 // Ends the pipeline blocki
